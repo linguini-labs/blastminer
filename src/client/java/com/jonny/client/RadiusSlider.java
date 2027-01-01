@@ -52,7 +52,7 @@ public class RadiusSlider extends AbstractSliderButton {
 
     public void adjust(double amount) {
         double radius = getRadius() + amount;
-        super.setValue(radius);
+        super.setValue(normalized(Math.clamp(radius, min, max)));
     }
 
     private double normalized(double radius) {
