@@ -21,10 +21,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -100,9 +100,9 @@ public class BlastMiner implements ModInitializer {
 		if (stack.isEmpty())
 			return stack;
 		SingleRecipeInput input = new SingleRecipeInput(stack);
-		Optional<RecipeHolder<SmeltingRecipe>> recipe = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input,
+		Optional<RecipeHolder<BlastingRecipe>> recipe = level.recipeAccess().getRecipeFor(RecipeType.BLASTING, input,
 				level);
-		if (recipe.isEmpty()) // No smelting recipe, return original stack
+		if (recipe.isEmpty()) // No blasting recipe, return original stack
 			return stack;
 		ItemStack result = recipe.get().value().assemble(input);
 		if (result.isEmpty())
