@@ -68,14 +68,17 @@ public class ServerExplosionMixin {
         if (!(this.damageCalculator instanceof BlastMinerExplosionDamageCalculator)) {
             return original;
         }
-        BlockState state = level.getBlockState(pos);
-
-        if (!state.is(BlockTags.MINEABLE_WITH_PICKAXE))
+        if (pos == null)
             return original;
-        return (stack, position) -> {
-            ItemStack smelted = BlastMiner.smelt(level, stack);
-            original.accept(smelted, position);
-        };
+        // Only smelt blocks that are mineable with a pickaxe. Also ignore anything with
+        // a block entity (like a chest) to be safe.
+        if (level.getBlockState(pos).is(BlockTags.MINEABLE_WITH_PICKAXE) && level.getBlockEntity(pos) == null) {
+            return (stack, position) -> {
+                ItemStack smelted = BlastMiner.smelt(level, stack);
+                original.accept(smelted, position);
+            };
+        } else
+            return original;
     }
 
 }
