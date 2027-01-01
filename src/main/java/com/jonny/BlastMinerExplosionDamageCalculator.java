@@ -38,7 +38,7 @@ public class BlastMinerExplosionDamageCalculator extends EntityBasedExplosionDam
     public boolean shouldBlockExplode(final @NonNull Explosion explosion, final @NonNull BlockGetter level,
             final @NonNull BlockPos pos,
             final @NonNull BlockState state, final float power) {
-        if (!item.isCorrectToolForDrops(state))
+        if (!item.isCorrectToolForDrops(state) && state.requiresCorrectToolForDrops())
             return false;
         return super.shouldBlockExplode(explosion, level, pos, state, power);
     }
@@ -52,15 +52,17 @@ public class BlastMinerExplosionDamageCalculator extends EntityBasedExplosionDam
         return Objects.requireNonNull(
                 super.getBlockExplosionResistance(explosion, level, pos, block, fluid)
                         .map(resistance -> {
-                            if (this.item.isCorrectToolForDrops(block)) {
-                                if (block.is(BlockTags.MINEABLE_WITH_PICKAXE))
+                            if (this.item.isCorrectToolForDrops(block) || !block.requiresCorrectToolForDrops()) {
+                                if (block.is(BlockTags.MINEABLE_WITH_PICKAXE)) {
                                     return Math.max(adjustedResistance(resistance, hardness, hardnessofStone),
                                             MIN_RESISTANCE_MINEABLE);
-                                else
+                                } else {
                                     return Math.max(adjustedResistance(resistance, hardness, hardnessofStone),
                                             MIN_RESISTANCE_NON_MINEABLE);
-                            } else // e.g., diamond ore with a stone pickaxe
+                                }
+                            } else { // e.g., diamond ore with a stone pickaxe
                                 return Blocks.OBSIDIAN.getExplosionResistance();
+                            }
                         }));
     }
 
