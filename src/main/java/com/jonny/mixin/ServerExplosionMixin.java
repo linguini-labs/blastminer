@@ -3,8 +3,6 @@ package com.jonny.mixin;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -12,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-import com.jonny.BlastMiner;
 import com.jonny.BlastMinerExplosionDamageCalculator;
 
 import net.minecraft.core.BlockPos;
@@ -30,7 +27,6 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Mixin(ServerExplosion.class)
 public class ServerExplosionMixin {
-    private static final Logger LOGGER = LoggerFactory.getLogger(BlastMiner.MOD_ID);
 
     @Shadow
     @Final
@@ -56,8 +52,6 @@ public class ServerExplosionMixin {
             return original;
         return (stack, position) -> {
             ItemStack smelted = smelt(level, stack);
-            LOGGER.debug("Turned {} {} into {} {}", stack.count(), stack.getItemName(), smelted.count(),
-                    smelted.getItemName());
             original.accept(smelted, position);
         };
     }
