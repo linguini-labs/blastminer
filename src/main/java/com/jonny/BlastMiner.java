@@ -86,7 +86,8 @@ public class BlastMiner implements ModInitializer {
 			int blastMinerLevel = enchantments.getLevel(level.registryAccess().getOrThrow(BLAST_MINER));
 			if (blastMinerLevel == 0)
 				return;
-			level.explode(player, null, null, Vec3.atCenterOf(pos), (float) blastMinerLevel + 1, false,
+			level.explode(player, null, new BlastMinerExplosionDamageCalculator(player), Vec3.atCenterOf(pos),
+					(float) blastMinerLevel + 1, false,
 					ExplosionInteraction.TNT);
 		});
 	}
