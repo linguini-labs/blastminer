@@ -11,12 +11,15 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemInstance;
@@ -28,6 +31,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -90,6 +94,21 @@ public class BlastMiner implements ModInitializer {
 			if (blastMinerLevel == 0)
 				return;
 			float radius = BlastMinerSettings.getRadius(blastMinerLevel);
+			Vec3 center = Vec3.atCenterOf(pos);
+			level.explode(
+					player,
+					null,
+					new BlastMinerExplosionDamageCalculator(player),
+					center.x(),
+					center.y(),
+					center.z(),
+					radius,
+					false,
+					Level.ExplosionInteraction.TNT,
+					ParticleTypes.EXPLOSION,
+					ParticleTypes.EXPLOSION,
+					WeightedList.of(),
+					SoundEvents.GENERIC_EXPLODE);
 			level.explode(player, null, new BlastMinerExplosionDamageCalculator(player), Vec3.atCenterOf(pos),
 					radius, false,
 					ExplosionInteraction.TNT);
