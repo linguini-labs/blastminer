@@ -56,7 +56,6 @@ public class BlastMiner implements ModInitializer {
 		LOGGER.info("Initializing blast miner!");
 
 		LootTableEvents.MODIFY_DROPS.register((holder, context, drops) -> {
-			LOGGER.debug("Modifying loot drops!");
 			BlockState blockState = context.getOptionalParameter(LootContextParams.BLOCK_STATE);
 			Vec3 origin = context.getOptionalParameter(LootContextParams.ORIGIN);
 			ItemInstance tool = context.getOptionalParameter(LootContextParams.TOOL);
@@ -77,7 +76,6 @@ public class BlastMiner implements ModInitializer {
 			int blastMinerLevel = EnchantmentHelper.getItemEnchantmentLevel(blastMiner, tool);
 			if (blastMinerLevel == 0)
 				return;
-			LOGGER.debug("Blast Miner {} detected.", blastMinerLevel);
 
 			drops.replaceAll(stack -> smelt(level, stack));
 		});

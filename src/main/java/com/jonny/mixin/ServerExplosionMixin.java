@@ -50,7 +50,7 @@ public class ServerExplosionMixin {
                 nonAirBlocks++;
             }
         }
-        BlastMiner.LOGGER.info("Power: {} | Positions: {} | Blocks: {}", this.radius, targetBlocks.size(),
+        BlastMiner.LOGGER.debug("Power: {} | Positions: {} | Blocks: {}", this.radius, targetBlocks.size(),
                 nonAirBlocks);
     }
 
