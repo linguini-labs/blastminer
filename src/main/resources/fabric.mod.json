@@ -3,31 +3,20 @@
 	"id": "blastminer",
 	"version": "${version}",
 	"name": "blastminer",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "Blast Miner is a new enchantment that creates an explosion around the mined block and instantly smelts ores.",
 	"authors": [
-		"Me!"
+		"Jonny"
 	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
 	"license": "CC0-1.0",
 	"icon": "assets/blastminer/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
 			"com.jonny.BlastMiner"
-		],
-		"client": [
-			"com.jonny.client.BlastMinerClient"
 		]
 	},
 	"mixins": [
-		"blastminer.mixins.json",
-		{
-			"config": "blastminer.client.mixins.json",
-			"environment": "client"
-		}
+		"blastminer.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
