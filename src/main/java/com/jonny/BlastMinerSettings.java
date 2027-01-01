@@ -1,9 +1,9 @@
 package com.jonny;
 
 public final class BlastMinerSettings {
-    public static volatile float radiusI = 1.90f;
-    public static volatile float radiusII = 2.50f;
-    public static volatile float radiusIII = 3.20f;
+    public static volatile float radiusI = 1.98f;
+    public static volatile float radiusII = 2.19f;
+    public static volatile float radiusIII = 2.60f;
 
     public static float getRadius(int level) {
         return switch (level) {
@@ -23,8 +23,8 @@ public final class BlastMinerSettings {
     }
 
     public static void reset() {
-        radiusI = 1.90f;
-        radiusII = 2.50f;
-        radiusIII = 3.20f;
+        radiusI = 1.98f;
+        radiusII = 2.19f;
+        radiusIII = 2.60f;
     }
 }
