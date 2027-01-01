@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -103,10 +104,23 @@ public class BlastMiner implements ModInitializer {
 					radius,
 					false,
 					Level.ExplosionInteraction.TNT,
-					BlastMinerSettings.smallParticle,
-					BlastMinerSettings.largeParticle,
+					ParticleTypes.EXPLOSION,
+					ParticleTypes.EXPLOSION,
 					WeightedList.of(),
 					SoundEvents.GENERIC_EXPLODE);
+			if (level instanceof ServerLevel serverLevel) {
+				int additionalParticleCount = switch (blastMinerLevel) {
+					case 1 -> 1;
+					case 2 -> 3;
+					case 3 -> 6;
+					default -> 0;
+				};
+				if (additionalParticleCount > 0) {
+					serverLevel.sendParticles(ParticleTypes.EXPLOSION,
+							center.x(), center.y(), center.z(),
+							additionalParticleCount, 0.6, 0.6, 0.6, 0.0);
+				}
+			}
 		});
 	}
 
