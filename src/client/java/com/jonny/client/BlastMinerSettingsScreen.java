@@ -1,8 +1,9 @@
 package com.jonny.client;
 
-import com.jonny.BlastMiner;
+import com.jonny.BlastMinerExplosionDamageCalculator;
 import com.jonny.BlastMinerSettings;
 
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -29,8 +30,6 @@ public class BlastMinerSettingsScreen extends Screen {
             double max) {
         int center = super.width / 2;
         RadiusSlider slider = new RadiusSlider(center - SLIDER_WIDTH / 2, y, SLIDER_WIDTH, level, min, max);
-        BlastMiner.LOGGER.debug("Expected X: " + (center - SLIDER_WIDTH / 2));
-        BlastMiner.LOGGER.debug("Actual X: " + slider.getX());
         super.addRenderableWidget(slider);
         Button minus = Button.builder(Component.literal("-"), button -> slider.adjust(-INCREMENT))
                 .bounds(center - (SLIDER_WIDTH / 2 + BUTTON_SPACE + BUTTON_SIZE), y, BUTTON_SIZE, BUTTON_SIZE)
@@ -62,13 +61,26 @@ public class BlastMinerSettingsScreen extends Screen {
         })
                 .bounds(center - SLIDER_WIDTH / 2, top + 85, 95, 20)
                 .build();
-
         super.addRenderableWidget(reset);
 
         Button done = Button.builder(Component.literal("Done"), button -> super.onClose())
                 .bounds(center + 5, top + 85, 95, 20)
                 .build();
-
         super.addRenderableWidget(done);
+
+        super.addRenderableWidget(new AbstractSliderButton(
+                center - SLIDER_WIDTH / 2, top + 105, SLIDER_WIDTH, BUTTON_SIZE,
+                Component.literal("Hardness"),
+                BlastMinerExplosionDamageCalculator.hardnessMultiplier) {
+            @Override
+            protected void updateMessage() {
+                setMessage(Component.literal(String.format("Hardness: %.1f%%", value * 100)));
+            }
+
+            @Override
+            protected void applyValue() {
+                BlastMinerExplosionDamageCalculator.hardnessMultiplier = (float) value;
+            }
+        });
     }
 }
