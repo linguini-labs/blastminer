@@ -83,6 +83,9 @@ public class BlastMiner implements ModInitializer {
 		});
 
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, blockState, blockEntity) -> {
+			// Don't trigger explosions on blocks like tall grass
+			if (blockState.getDestroySpeed(level, pos) == 0)
+				return;
 			ItemStack item = player.getMainHandItem();
 			if (!item.is(ItemTags.PICKAXES))
 				return;
