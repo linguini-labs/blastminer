@@ -68,8 +68,10 @@ public class ServerExplosionMixin {
         SingleRecipeInput input = new SingleRecipeInput(stack);
         Optional<RecipeHolder<SmeltingRecipe>> recipe = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input,
                 level);
+        if (recipe.isEmpty()) // No smelting recipe, return original stack
+            return stack;
         ItemStack result = recipe.get().value().assemble(input);
-        if (result.isEmpty()) // No smelting recipe, return original stack
+        if (result.isEmpty())
             return stack;
         int count = stack.getCount() * result.getCount(); // result will only have the recipe result for one item
         return result.copyWithCount(count);
