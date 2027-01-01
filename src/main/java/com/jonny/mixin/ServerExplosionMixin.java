@@ -1,6 +1,5 @@
 package com.jonny.mixin;
 
-import java.util.List;
 import java.util.function.BiConsumer;
 
 import org.spongepowered.asm.mixin.Final;
@@ -8,9 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.jonny.BlastMiner;
 import com.jonny.BlastMinerExplosionDamageCalculator;
@@ -38,21 +35,6 @@ public class ServerExplosionMixin {
     @Shadow
     @Final
     private float radius;
-
-    @Inject(method = "interactWithBlocks", at = @At("HEAD"))
-    private void logExplosionStats(List<BlockPos> targetBlocks, CallbackInfo info) {
-        if (!(this.damageCalculator instanceof BlastMinerExplosionDamageCalculator)) {
-            return;
-        }
-        int nonAirBlocks = 0;
-        for (BlockPos pos : targetBlocks) {
-            if (!this.level.getBlockState(pos).isAir()) {
-                nonAirBlocks++;
-            }
-        }
-        BlastMiner.LOGGER.debug("Power: {} | Positions: {} | Blocks: {}", this.radius, targetBlocks.size(),
-                nonAirBlocks);
-    }
 
     @ModifyArg(method = "interactWithBlocks", at = @At(value = "INVOKE", desc = @Desc(owner = BlockState.class, value = "onExplosionHit", args = {
             ServerLevel.class,
