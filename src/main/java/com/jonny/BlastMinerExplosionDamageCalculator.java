@@ -17,7 +17,7 @@ import net.minecraft.world.level.material.FluidState;
 
 public class BlastMinerExplosionDamageCalculator extends EntityBasedExplosionDamageCalculator {
 
-    public static volatile float hardnessMultiplier = 0.125f;
+    public static volatile float hardnessMultiplier = 0.50f;
     private static final float MIN_RESISTANCE_MINEABLE = 3.0f;
     private static final float MIN_RESISTANCE_NON_MINEABLE = 7.5f;
 
