@@ -8,6 +8,7 @@ import org.jspecify.annotations.NonNull;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.EntityBasedExplosionDamageCalculator;
 import net.minecraft.world.level.Explosion;
@@ -20,15 +21,26 @@ public class BlastMinerExplosionDamageCalculator extends EntityBasedExplosionDam
     public static volatile float hardnessMultiplier = 0.50f;
     private static final float MIN_RESISTANCE_MINEABLE = 3.0f;
     private static final float MIN_RESISTANCE_NON_MINEABLE = 7.5f;
+    private final ItemStack item;
 
-    public BlastMinerExplosionDamageCalculator(final Entity source) {
+    public BlastMinerExplosionDamageCalculator(final Entity source, ItemStack item) {
         super(source);
+        this.item = item;
     }
 
     @Override
     public boolean shouldDamageEntity(final @NonNull Explosion explosion, final @NonNull Entity entity) {
         // Don't hurt mobs or destroy item drops
         return false;
+    }
+
+    @Override
+    public boolean shouldBlockExplode(final @NonNull Explosion explosion, final @NonNull BlockGetter level,
+            final @NonNull BlockPos pos,
+            final @NonNull BlockState state, final float power) {
+        if (!item.isCorrectToolForDrops(state))
+            return false;
+        return super.shouldBlockExplode(explosion, level, pos, state, power);
     }
 
     @Override
@@ -40,12 +52,15 @@ public class BlastMinerExplosionDamageCalculator extends EntityBasedExplosionDam
         return Objects.requireNonNull(
                 super.getBlockExplosionResistance(explosion, level, pos, block, fluid)
                         .map(resistance -> {
-                            if (block.is(BlockTags.MINEABLE_WITH_PICKAXE))
-                                return Math.max(adjustedResistance(resistance, hardness, hardnessofStone),
-                                        MIN_RESISTANCE_MINEABLE);
-                            else
-                                return Math.max(adjustedResistance(resistance, hardness, hardnessofStone),
-                                        MIN_RESISTANCE_NON_MINEABLE);
+                            if (this.item.isCorrectToolForDrops(block)) {
+                                if (block.is(BlockTags.MINEABLE_WITH_PICKAXE))
+                                    return Math.max(adjustedResistance(resistance, hardness, hardnessofStone),
+                                            MIN_RESISTANCE_MINEABLE);
+                                else
+                                    return Math.max(adjustedResistance(resistance, hardness, hardnessofStone),
+                                            MIN_RESISTANCE_NON_MINEABLE);
+                            } else // e.g., diamond ore with a stone pickaxe
+                                return Blocks.OBSIDIAN.getExplosionResistance();
                         }));
     }
 

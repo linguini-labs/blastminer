@@ -97,7 +97,7 @@ public class BlastMiner implements ModInitializer {
 			level.explode(
 					player,
 					null,
-					new BlastMinerExplosionDamageCalculator(player),
+					new BlastMinerExplosionDamageCalculator(player, item),
 					center.x(),
 					center.y(),
 					center.z(),
