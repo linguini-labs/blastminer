@@ -1,5 +1,7 @@
 package com.jonny;
 
+import java.util.Optional;
+
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,13 +21,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
-import net.minecraft.world.level.storage.loot.functions.SmeltItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
@@ -72,8 +76,7 @@ public class BlastMiner implements ModInitializer {
 				return;
 			LOGGER.debug("Blast Miner {} detected.", blastMinerLevel);
 
-			LootItemFunction smelter = SmeltItemFunction.smelted().build();
-			drops.replaceAll(stack -> smelter.apply(stack, context));
+			drops.replaceAll(stack -> smelt(level, stack));
 		});
 
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, blockState, blockEntity) -> {
@@ -91,6 +94,21 @@ public class BlastMiner implements ModInitializer {
 					radius, false,
 					ExplosionInteraction.TNT);
 		});
+	}
+
+	public static ItemStack smelt(ServerLevel level, ItemStack stack) {
+		if (stack.isEmpty())
+			return stack;
+		SingleRecipeInput input = new SingleRecipeInput(stack);
+		Optional<RecipeHolder<SmeltingRecipe>> recipe = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input,
+				level);
+		if (recipe.isEmpty()) // No smelting recipe, return original stack
+			return stack;
+		ItemStack result = recipe.get().value().assemble(input);
+		if (result.isEmpty())
+			return stack;
+		int count = stack.getCount() * result.getCount(); // result will only have the recipe result for one item
+		return result.copyWithCount(count);
 	}
 
 	public static @NonNull Identifier id(@NonNull String path) {
