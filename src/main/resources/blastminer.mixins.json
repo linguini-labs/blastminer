@@ -3,7 +3,7 @@
 	"package": "com.jonny.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"ExampleMixin"
+		"ServerExplosionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
