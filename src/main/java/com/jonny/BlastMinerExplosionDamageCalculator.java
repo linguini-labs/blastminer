@@ -54,8 +54,13 @@ public class BlastMinerExplosionDamageCalculator extends EntityBasedExplosionDam
                         .map(resistance -> {
                             if (this.item.isCorrectToolForDrops(block) || !block.requiresCorrectToolForDrops()) {
                                 if (block.is(BlockTags.MINEABLE_WITH_PICKAXE)) {
-                                    return Math.max(adjustedResistance(resistance, hardness, hardnessofStone),
+                                    float newResistance = Math.max(
+                                            adjustedResistance(resistance, hardness, hardnessofStone),
                                             MIN_RESISTANCE_MINEABLE);
+                                    if (block.is(BlockTags.COAL_ORES)) {
+                                        return newResistance / 8;
+                                    }
+                                    return newResistance;
                                 } else {
                                     return Math.max(adjustedResistance(resistance, hardness, hardnessofStone),
                                             MIN_RESISTANCE_NON_MINEABLE);
