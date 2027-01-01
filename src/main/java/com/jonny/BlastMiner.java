@@ -87,7 +87,7 @@ public class BlastMiner implements ModInitializer {
 			if (blastMinerLevel == 0)
 				return;
 			level.explode(player, null, new BlastMinerExplosionDamageCalculator(player), Vec3.atCenterOf(pos),
-					(float) blastMinerLevel + 1, false,
+					(float) blastMinerLevel, false,
 					ExplosionInteraction.TNT);
 		});
 	}
