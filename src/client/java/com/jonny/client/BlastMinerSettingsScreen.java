@@ -5,8 +5,6 @@ import com.jonny.BlastMinerSettings;
 
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 
 public class BlastMinerSettingsScreen extends Screen {
@@ -45,14 +43,6 @@ public class BlastMinerSettingsScreen extends Screen {
         super.addRenderableWidget(plus);
 
         return slider;
-    }
-
-    private static Component particleLabel(SimpleParticleType particle) {
-        var id = BuiltInRegistries.PARTICLE_TYPE.getKey(particle);
-        if (id == null)
-            return Component.literal("Unknown");
-        return Component.literal(id.getPath().replace('_', ' '));
-
     }
 
     @Override
