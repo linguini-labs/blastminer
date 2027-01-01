@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.injection.Desc;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import com.jonny.BlastMiner;
+import com.jonny.BlastMinerSettings;
 import com.llamalad7.mixinextras.sugar.Local;
 
 import net.minecraft.core.Holder;
@@ -30,9 +31,9 @@ public class ItemMixin {
         ItemEnchantments enchantments = itemStack.getEnchantments();
         Holder<Enchantment> blastMiner = level.registryAccess().getOrThrow(BlastMiner.BLAST_MINER);
         int toolDamage = switch (enchantments.getLevel(blastMiner)) {
-            case 1 -> 2 * original;
-            case 2 -> 4 * original;
-            case 3 -> 8 * original;
+            case 1 -> BlastMinerSettings.getDurability(1) * original;
+            case 2 -> BlastMinerSettings.getDurability(2) * original;
+            case 3 -> BlastMinerSettings.getDurability(3) * original;
             default -> original;
         };
         return toolDamage;

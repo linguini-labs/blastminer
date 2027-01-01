@@ -94,6 +94,8 @@ public class BlastMiner implements ModInitializer {
 			if (blastMinerLevel == 0)
 				return;
 			float radius = BlastMinerSettings.getRadius(blastMinerLevel);
+			// Randomly change radius
+			radius += (level.getRandom().nextFloat() - 0.5f) * 0.3f;
 			Vec3 center = Vec3.atCenterOf(pos);
 			level.explode(
 					player,
