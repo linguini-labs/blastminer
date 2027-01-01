@@ -4,7 +4,10 @@ import com.jonny.BlastMiner;
 import com.jonny.BlastMinerSettings;
 
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 
 public class BlastMinerSettingsScreen extends Screen {
@@ -45,6 +48,14 @@ public class BlastMinerSettingsScreen extends Screen {
         return slider;
     }
 
+    private static Component particleLabel(SimpleParticleType particle) {
+        var id = BuiltInRegistries.PARTICLE_TYPE.getKey(particle);
+        if (id == null)
+            return Component.literal("Unknown");
+        return Component.literal(id.getPath().replace('_', ' '));
+
+    }
+
     @Override
     protected void init() {
         int center = super.width / 2;
@@ -70,5 +81,28 @@ public class BlastMinerSettingsScreen extends Screen {
                 .build();
 
         super.addRenderableWidget(done);
+
+        CycleButton<SimpleParticleType> smallButton = CycleButton.<SimpleParticleType>builder(
+                BlastMinerSettingsScreen::particleLabel,
+                BlastMinerSettings.smallParticle)
+                .withValues(BlastMinerSettings.PARTICLES)
+                .create(super.width / 2, top + 110, SLIDER_WIDTH, BUTTON_SIZE,
+                        Component.literal("Small"),
+                        (button, value) -> {
+                            BlastMinerSettings.smallParticle = value;
+                        });
+        super.addRenderableWidget(smallButton);
+
+        CycleButton<SimpleParticleType> largeButton = CycleButton.<SimpleParticleType>builder(
+                BlastMinerSettingsScreen::particleLabel,
+                BlastMinerSettings.largeParticle)
+                .withValues(BlastMinerSettings.PARTICLES)
+                .create(super.width / 2, top + 135, SLIDER_WIDTH, BUTTON_SIZE,
+                        Component.literal("Large"),
+                        (button, value) -> {
+                            BlastMinerSettings.largeParticle = value;
+                        });
+        super.addRenderableWidget(largeButton);
+
     }
 }

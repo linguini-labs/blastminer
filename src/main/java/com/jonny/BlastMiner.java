@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -32,7 +31,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
@@ -105,13 +103,10 @@ public class BlastMiner implements ModInitializer {
 					radius,
 					false,
 					Level.ExplosionInteraction.TNT,
-					ParticleTypes.EXPLOSION,
-					ParticleTypes.EXPLOSION,
+					BlastMinerSettings.smallParticle,
+					BlastMinerSettings.largeParticle,
 					WeightedList.of(),
 					SoundEvents.GENERIC_EXPLODE);
-			level.explode(player, null, new BlastMinerExplosionDamageCalculator(player), Vec3.atCenterOf(pos),
-					radius, false,
-					ExplosionInteraction.TNT);
 		});
 	}
 
