@@ -1,11 +1,12 @@
 package com.jonny;
 
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -17,8 +18,11 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.SmeltItemFunction;
@@ -33,7 +37,7 @@ public class BlastMiner implements ModInitializer {
 	// That way, it's clear which mod wrote info, warnings, and errors.
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	public static final ResourceKey<Enchantment> BLAST_MINER = ResourceKey.create(Registries.ENCHANTMENT,
+	public static final @NonNull ResourceKey<Enchantment> BLAST_MINER = ResourceKey.create(Registries.ENCHANTMENT,
 			id("blast_miner"));
 
 	@Override
@@ -52,10 +56,6 @@ public class BlastMiner implements ModInitializer {
 			Entity thisEntity = context.getOptionalParameter(LootContextParams.THIS_ENTITY);
 			ServerLevel level = context.getLevel();
 			RegistryAccess registries = level.registryAccess();
-			Holder<Enchantment> blastMiner = registries.getOrThrow(BLAST_MINER);
-			int blastMinerLevel = EnchantmentHelper.getItemEnchantmentLevel(blastMiner, tool);
-			BlockPos blockPos = BlockPos.containing(origin);
-			LOGGER.debug("Blast Miner {} detected.", blastMinerLevel);
 
 			if (blockState == null || origin == null || tool == null || thisEntity == null)
 				return;
@@ -65,16 +65,33 @@ public class BlastMiner implements ModInitializer {
 				return;
 			if (!tool.is(ItemTags.PICKAXES))
 				return;
+
+			Holder<Enchantment> blastMiner = registries.getOrThrow(BLAST_MINER);
+			int blastMinerLevel = EnchantmentHelper.getItemEnchantmentLevel(blastMiner, tool);
 			if (blastMinerLevel == 0)
 				return;
+			LOGGER.debug("Blast Miner {} detected.", blastMinerLevel);
 
 			LootItemFunction smelter = SmeltItemFunction.smelted().build();
 			drops.replaceAll(stack -> smelter.apply(stack, context));
 		});
-		LOGGER.info("Registered loot callback!");
+
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, blockState, blockEntity) -> {
+			ItemStack item = player.getMainHandItem();
+			if (!item.is(ItemTags.PICKAXES))
+				return;
+			if (!item.isEnchanted())
+				return;
+			ItemEnchantments enchantments = item.getEnchantments();
+			int blastMinerLevel = enchantments.getLevel(level.registryAccess().getOrThrow(BLAST_MINER));
+			if (blastMinerLevel == 0)
+				return;
+			level.explode(player, null, null, Vec3.atCenterOf(pos), (float) blastMinerLevel + 1, false,
+					ExplosionInteraction.TNT);
+		});
 	}
 
-	public static Identifier id(String path) {
+	public static @NonNull Identifier id(@NonNull String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 }
